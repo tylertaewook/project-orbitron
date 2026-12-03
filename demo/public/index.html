@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Project Orbitron — A study in motion</title>
+  <meta name="description" content="Explore Tyler Kim’s spherical-wheel vehicle and its independent steering in an interactive kinematics demo.">
+  <meta property="og:title" content="Project Orbitron — A study in motion">
+  <meta property="og:description" content="Four spherical wheels. Eight independent controls. Explore how they move as one.">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./demo.mjs"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <a class="mark" href="./"><span aria-hidden="true">✳</span> PROJECT ORBITRON</a>
+      <a href="https://tylertaewook.com">Tyler Taewook Kim <span aria-hidden="true">↗</span></a>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow">BUILD NOTES / 2017–18</p>
+        <h1 id="title">Project Orbitron<span>.</span></h1>
+        <p class="lede">What if a car could go sideways without changing where it faced? A school workshop build turned that question into four spherical wheels and a new way to steer.</p>
+      </section>
+
+      <div id="hero">
+      <section class="lab" id="lab" aria-labelledby="lab-heading">
+        <div class="stage">
+          <div class="stage-header">
+            <h2 id="lab-heading">Motion lab</h2>
+            <span id="drive-mode">TOP VIEW / SIMULATION</span>
+            <div class="lab-actions">
+              <button type="button" id="mode" aria-pressed="false">Omni mode</button>
+              <button type="button" id="help" aria-controls="guide" aria-expanded="false">Controls</button>
+              <button type="button" id="exit">Exit lab</button>
+            </div>
+          </div>
+          <svg id="diagram" viewBox="0 0 640 400" role="img" aria-labelledby="map-title map-desc">
+            <title id="map-title">Top-down diagram of the Orbitron chassis</title>
+            <desc id="map-desc">Arrows show the direction and relative speed of the wheels. The dashed line forecasts the chassis path under the current inputs. A cross marks the turn center when visible.</desc>
+            <defs>
+              <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+                <path d="M25 0H0V25" fill="none" stroke="#303936" stroke-width="1"/>
+              </pattern>
+              <marker id="tip" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0 0L8 4 0 8Z" fill="#c9fa82"/>
+              </marker>
+            </defs>
+            <rect width="640" height="400" fill="url(#grid)"/>
+            <path d="M320 0V400M0 200H640" class="crosshair"/>
+            <path id="track" class="track"/>
+            <path id="forecast" class="forecast"/>
+            <g id="chassis" transform="translate(320 200)">
+              <path d="M-24-48H24V-32H43V32H24V48H-24V32H-43V-32H-24Z" class="body-shape"/>
+              <path d="M-9-29L0-38 9-29M0-37V-20" class="nose"/>
+              <circle r="11" class="hub"/>
+              <path d="M-5 0H5M0-5V5" class="nose"/>
+              <g id="wheels"></g>
+            </g>
+            <g id="pivot" class="pivot">
+              <circle r="8"/>
+              <path d="M-12 0H12M0-12V12"/>
+              <text x="14" y="-10">ICR</text>
+            </g>
+          </svg>
+          <button type="button" id="launch" class="launch" aria-haspopup="dialog" aria-label="Play the Orbitron driving simulator">
+            <span><span class="launch-copy"><span class="launch-idle">▶ Drive Orbitron</span><span class="launch-active">▶ Click to play</span></span><small>Drive the prototype</small></span>
+          </button>
+          <section id="guide" class="guide" aria-label="Driving controls" hidden>
+            <button type="button" id="dismiss-guide" aria-label="Hide driving controls">×</button>
+            <p class="eyebrow">QUICK START</p>
+            <h3>Take the wheel.</h3>
+            <p><kbd>W</kbd> <kbd>S</kbd> drive · <kbd>A</kbd> <kbd>D</kbd> steer</p>
+            <p><kbd>Q</kbd> <kbd>E</kbd> slide sideways · <kbd>R</kbd> spin (hold <kbd>Shift</kbd> to reverse)</p>
+            <p><kbd>M</kbd> toggles Omni, where <kbd>A</kbd> <kbd>D</kbd> slide and <kbd>Q</kbd> <kbd>E</kbd> turn.</p>
+            <p>On touch, drag the stick to drive or slide; hold a turn button to rotate.</p>
+            <p><kbd>?</kbd> or <kbd>H</kbd> toggles this guide. <kbd>Esc</kbd> exits.</p>
+          </section>
+          <div class="touch-controls">
+            <div class="touch-stick">
+              <div id="joystick"><span></span></div>
+              <span>Drive / slide</span>
+            </div>
+            <div class="touch-turn">
+              <button type="button" data-turn="-1" aria-label="Hold to turn left">↶</button>
+              <button type="button" data-turn="1" aria-label="Hold to turn right">↷</button>
+              <span>Hold to turn</span>
+            </div>
+          </div>
+          <div class="stage-footer">
+            <span><i class="key vector"></i> Wheel vector</span>
+            <span><i class="key forecast-key"></i> Predicted path</span>
+            <span><i class="key pivot-key">+</i> Turn center</span>
+          </div>
+        </div>
+        <div class="controls">
+          <p class="eyebrow">TRY THESE MOVES</p>
+          <div class="presets" role="group" aria-label="Motion presets">
+            <button type="button" data-preset="straight">Straight</button>
+            <button type="button" data-preset="crab">Crab</button>
+            <button type="button" data-preset="arc">Arc</button>
+            <button type="button" data-preset="spin">Spin</button>
+            <button type="button" data-preset="diagonal">Diagonal</button>
+          </div>
+          <details class="tuning">
+          <summary>Tune the motion</summary>
+          <div class="sliders">
+            <label for="direction">Travel direction <output id="direction-value" for="direction">0°</output></label>
+            <input id="direction" type="range" min="-180" max="180" value="0" step="1">
+            <label for="speed">Travel speed <output id="speed-value" for="speed">1.2 u/s</output></label>
+            <input id="speed" type="range" min="0" max="1.6" value="1.2" step=".05">
+            <label for="yaw">Body rotation <output id="yaw-value" for="yaw">0°/s</output></label>
+            <input id="yaw" type="range" min="-120" max="120" value="0" step="1">
+          </div>
+          <div class="transport">
+            <button type="button" id="play">▶ Run simulation</button>
+          </div>
+          </details>
+          <button type="button" id="reset">Reset position</button>
+          <p id="motion-note" role="status">Ready to drive.</p>
+          <table>
+            <caption>Wheel commands</caption>
+            <thead><tr><th scope="col">Wheel</th><th scope="col">Steer</th><th scope="col">Drive</th></tr></thead>
+            <tbody id="telemetry"></tbody>
+          </table>
+          <p class="fine">Angles are relative to the chassis nose. Positive is clockwise; u is a model distance unit.</p>
+        </div>
+      </section>
+      </div>
+      <noscript><p>Enable JavaScript to use the motion lab.</p></noscript>
+      <dialog id="simulator" aria-label="Orbitron driving simulator"></dialog>
+
+      <article class="story" aria-labelledby="story-heading">
+        <header class="prose">
+          <p class="eyebrow">01 / THE PROTOTYPE</p>
+          <h2 id="story-heading">Take away the steering wheel.</h2>
+          <p>A normal car can pull into a parking space, but it can’t simply slide sideways into one. Project Orbitron began as a workshop build inspired by Goodyear’s spherical-tire concept and became a research project at Kent School: give each wheel its own steering and drive, then figure out how one person can coordinate all four.</p>
+          <p>The spheres look like they should roll in every direction at once. They don’t. Each sphere is mounted on an axle in a frame. One DC gear motor drives the sphere, and a separate servo turns the whole frame to point it. Put four of those modules on one chassis and you get eight commands to coordinate: four angles and four speeds.</p>
+        </header>
+        <figure>
+          <img src="./assets/prototype.webp" width="1280" height="809" loading="lazy" alt="The original Orbitron prototype with a spherical wheel at each corner">
+          <figcaption>FIG. 01 / ORIGINAL ORBITRON PROTOTYPE</figcaption>
+        </figure>
+        <section class="prose" aria-labelledby="geometry">
+          <p class="eyebrow">02 / THE GEOMETRY</p>
+          <h2 id="geometry">One turn, four little circles.</h2>
+          <p>Imagine watching the <strong>Arc</strong> preset from above. The entire chassis is rotating around an invisible point off to one side. Each wheel traces a circle around that same point, so it needs to point along the tangent of its own circle. The outside wheels cover more ground in the same time, so they have to drive faster. In the lab, longer green arrows mean faster wheels; the gold cross is the turn center.</p>
+          <figure class="formula">
+            <code>v<sub>wheel</sub> = v<sub>chassis</sub> + ω(−y, x)</code>
+            <figcaption>FIG. 02 / ADD THE CHASSIS VELOCITY AND THE ROTATION AT EACH WHEEL</figcaption>
+          </figure>
+          <p>Here <em>x</em> and <em>y</em> are a wheel’s offsets from the chassis center, and <em>ω</em> is the chassis’s turn rate. The direction of the resulting vector sets the steering angle; its length sets the speed. With no rotation, all four vectors point the same way, even if that way is sideways (<strong>Crab</strong>). With rotation but no translation, the turn center is the middle of the chassis (<strong>Spin</strong>). The original notebook represented near-straight motion as a circle with a very large radius; the browser uses the exact straight-line case.</p>
+        </section>
+        <section class="prose" aria-labelledby="hardware">
+          <p class="eyebrow">03 / FROM INPUT TO HARDWARE</p>
+          <h2 id="hardware">The operator asks for motion, not wheel angles.</h2>
+          <p>A 3Dconnexion SpaceMouse let the operator push and twist instead of adjusting eight controls. In Mathematica, the variables notebook defines the chassis geometry and wheel calculations; the graphics notebook reads the controller, updates the simulated chassis and turn center, and can record timestamped wheel commands. The archive includes rectangular, circular, and spinning trials.</p>
+          <p>For the physical build, an Arduino Mega controlled the motors and an XBee link carried commands. A C# WinForms app tested basic movements; the paper also describes a serial regulator that paced commands to give the steering servos time to reach their angles. The browser lab skips that whole hardware layer: no wireless link, slip, steering travel limits, or motor response are modeled. The acceleration you feel with the keys is game input smoothing, not a measured property of the prototype.</p>
+          <p>A next step would be to replay the archived trials and compare the computed paths with the recorded trajectories. That would make the gap between the geometry and the actual build easier to see.</p>
+          <div class="story-links">
+            <a href="https://github.com/tylertaewook/project-orbitron">Project archive ↗</a>
+            <a href="https://github.com/tylertaewook/project-orbitron/blob/main/Final%20Deliverables/Paper.pdf">Research paper ↗</a>
+            <a href="https://youtu.be/WXjisSnfGTI">Original video ↗</a>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer>PROJECT ORBITRON / TYLER TAEWOOK KIM</footer>
+  </div>
+</body>
+</html>
