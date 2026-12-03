@@ -1,8 +1,6 @@
 # Project Orbitron
 
-**Four spherical wheels. Eight motor commands. One SpaceMouse.**
-
-I wanted to know if I could build a car that went sideways without turning. Goodyear’s spherical-tire concept gave me the idea. A $1,000 grant from Kent School’s Pre-Engineering Department gave me a way to try it. Over about six months, I built the prototype and wrote an algorithm to drive it without steering each wheel by hand.
+In high school I spent six months building a car with four spherical wheels. I’d seen Goodyear’s spherical tire concept and wanted to know if I could make a car drive sideways. Kent School’s Pre-Engineering Department gave me $1,000 and a workshop. Once I had the wheels working, I still had to figure out how to steer all four at once.
 
 ![The original Orbitron prototype at Kent School, with a spherical wheel at each corner](images/orbitron1.jpeg)
 
@@ -10,21 +8,19 @@ I wanted to know if I could build a car that went sideways without turning. Good
 
 ## The build
 
-A sphere on an axle does not roll in every direction. It rolls in the direction you point its axle. I put each 60 mm EVA foam ball in a wooden frame and used two motors per wheel: a 170 RPM gear motor to roll the ball, and an HS-785HB servo with a 7:1 metal gearbox to turn the frame. That gave the vehicle four independently steerable and driven wheels, or **4WIS/4WID**.
+I used 60 mm EVA foam massage balls. Each ball sat on an axle in a wooden frame. A 170 RPM gear motor rolled the ball and an HS-785HB servo steered by turning the entire frame. The build notes show a 7:1 metal gearbox, while the paper’s parts table lists 5:1. With that arrangement, each wheel could steer and drive independently (4WIS/4WID).
 
 ![The wooden wheel frame with its steering servo and spherical wheel](images/Orbitron/wheel1.jpeg)
 
-I sketched the frame, modeled it in Fusion 360, then changed the circular frame to a rectangular one because it was easier to make in wood. My first chassis was MDF. It was too heavy. I replaced it with Foamex board reinforced by PVC tubing and made it fold so I could detach the wheels and ship it to Korea over summer break.
+I drew a circular frame in Fusion 360 first, then switched to a rectangle I could cut and drill in the wood shop. The MDF chassis was too heavy, so I used Foamex board braced with PVC tubing. I made it fold so I could ship it to Korea over summer break and packed the four wheel assemblies separately.
 
 ![Orbitron’s chassis folded for shipping](images/Orbitron/folded.jpeg)
-
-The electronics took longer than I expected. The DC motors produced enough electromagnetic interference to disrupt the rest of the system. I spent about a month trying to suppress it, including a visit to a Seoul National University lab. That stretch of troubleshooting eventually became part of my college application essay.
 
 [Build notebook](Research-Notebook.pdf) · [Chassis drawings](Orbitron%20Drawings.pdf) · [Parts and prices](Parts%20List.pdf)
 
 ## The control problem
 
-Each wheel has a speed and a steering angle. I had eight values to set, but the driver should only have to ask for a direction and a turn. I used a 3Dconnexion SpaceMouse so I could push and twist with one hand. Mathematica read six input values, each between −1 and +1, and turned the motion into four steering angles and four drive commands.
+I used a 3Dconnexion SpaceMouse so I could ask for a direction and a turn with one hand. Mathematica read six input values between −1 and +1. The algorithm used those values to set four steering angles and four drive speeds.
 
 ### One turn center, four circles
 
@@ -38,13 +34,13 @@ When the chassis turns, every wheel moves around the same point. Each wheel poin
 
 ![The original Mathematica interface showing the chassis, turn circles, and wheel vectors](images/Software/alg_GUI.png)
 
-The variables notebook defines the chassis and wheel geometry. The graphics notebook reads the controller, updates the view, and can record the wheel angles and speeds to CSV. I tested rectangular, circular, and spinning paths.
+The variables notebook defines the chassis and wheel geometry. The graphics notebook reads the controller, updates the view, and can save wheel angles and speeds to CSV. In the workshop, I filmed the car from above and from the floor and compared rectangular, circular, and spinning runs with those paths in Mathematica.
 
 ## From the notebook to the prototype
 
-An Arduino Mega controlled the motors, and an XBee link carried commands to the chassis. I built a small C# WinForms app to test basic moves and a serial regulator to pace the wheel commands. The servos needed time to reach an angle before the next command arrived.
+I wrote a small C# WinForms app to test the hardware before running it from Mathematica. An XBee radio link carried commands to the Arduino Mega. A serial regulator spaced the commands out so the servos had time to reach their angles.
 
-The checked-in Arduino sketch is a limited serial motor test, not a complete replacement for the original firmware and desktop tooling. To explore the notebook simulation, evaluate **04a Variables** first, then **04b Graphics** in the same Mathematica kernel. Live input requires a SpaceNavigator that Mathematica can read via `ControllerState`. The browser lab does not require any of that hardware; it shows the geometry without modeling traction, servo timing, or radio behavior.
+The Arduino sketch in this repo is a serial motor test. To run the notebook simulation, evaluate **04a Variables** first, then **04b Graphics** in the same Mathematica kernel. For live input you’ll need a SpaceNavigator that Mathematica can read via `ControllerState`. The browser demo runs without that hardware and leaves out traction and radio behavior.
 
 ## What’s in the repo
 
@@ -65,7 +61,7 @@ The control algorithm is listed under Korean patent **10-2268833** (application 
 
 - United Technologies Corporation Awards
 - IEEE, Connecticut Section
-- Robotics And Beyond — For Excellence in Engineering Design
+- Robotics And Beyond (For Excellence in Engineering Design)
 - Barker Mohandas Awards for Transportation Research
 - Lockheed Martin Physical Sciences Awards
 - Computer Science Awards
