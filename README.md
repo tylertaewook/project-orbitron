@@ -4,7 +4,7 @@ In high school I spent six months building a car with four spherical wheels. I鈥
 
 ![The original Orbitron prototype at Kent School, with a spherical wheel at each corner](images/orbitron1.jpeg)
 
-[Drive Orbitron in your browser](https://tylertaewook.com/orbitron) 路 [Watch the original video](https://youtu.be/WXjisSnfGTI) 路 [Read the research paper](Final%20Deliverables/Paper.pdf)
+[Drive Orbitron in your browser](https://tylertaewook.com/orbitron) 路 [Watch the original video](https://youtu.be/DX86QDFtLzM) 路 [Read the research paper](Final%20Deliverables/Paper.pdf)
 
 ## The build
 
